@@ -31,13 +31,13 @@ small{display:block;margin-top:6px;font-size:14px}
 <form id="f">
 <label>שם<input name="name" autocomplete="name" required maxlength="80"></label>
 <label>טלפון<input name="phone" type="tel" dir="ltr" style="text-align:right" autocomplete="tel" required maxlength="20"></label>
-<input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+<input class="hp" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
 <button>שליחה</button>
 <p id="msg" role="status"></p>
 <small>הפרטים משמשים רק ליצירת קשר לגבי הקורס.</small>
 </form></section></main>
 <script>
-const ENDPOINT = "";
+const ENDPOINT = "https://formsubmit.co/ajax/Mysoun281@gmail.com";
 const f = document.getElementById('f'), msg = document.getElementById('msg'), b = f.querySelector('button');
 f.onsubmit = async e => {
   e.preventDefault();
@@ -45,12 +45,11 @@ f.onsubmit = async e => {
   d.name = d.name.trim();
   if (!d.name) return msg.textContent = 'חסר שם.';
   if (!/^\+?\d{9,14}$/.test(d.phone.replace(/[\s\-()]/g, ''))) return msg.textContent = 'מספר הטלפון לא תקין.';
-  if (!ENDPOINT) return msg.textContent = 'ההרשמה תיפתח בקרוב.';
   b.disabled = true; msg.textContent = 'שולח...';
   try {
-    // text/plain keeps this a simple request; Apps Script does not answer CORS preflight
-    const r = await fetch(ENDPOINT, {method: 'POST', headers: {'Content-Type': 'text/plain'}, body: JSON.stringify(d)});
-    if (!(await r.json()).ok) throw 0;
+    const r = await fetch(ENDPOINT, {method: 'POST', headers: {'Content-Type': 'application/json', Accept: 'application/json'},
+      body: JSON.stringify({'שם': d.name, 'טלפון': d.phone, _honey: d._honey, _subject: 'הרשמה חדשה לקורס ערבית בסלטה', _template: 'table'})});
+    if (String((await r.json()).success) !== 'true') throw 0; // the service answers "false" until the address is activated
     document.getElementById('box').innerHTML = '<h1>تسلموا! תודה!</h1><p role="status">הפרטים התקבלו ונחזור אליכם/ן בקרוב.</p>';
   } catch { msg.textContent = 'השליחה לא הצליחה. כדאי לנסות שוב.'; b.disabled = false; }
 };
